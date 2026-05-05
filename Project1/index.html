@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chapter Word Meanings</title>
+  <link rel="stylesheet" href="index.css">
+  <!-- <style>
+    body { font-family: Arial; margin: 20px; background: #e89b9b; }
+    h1 { text-align: center; }
+    .container { max-width: 800px; margin: auto; }
+    input, textarea, button { width: 100%; margin: 5px 0; padding: 10px; }
+    .entry { background: black; padding: 10px; margin-top: 10px; border-radius: 8px; }
+  </style> -->
+</head>
+<body>
+  <div class="container">
+    <h1>Word Meaning Storage</h1>
+
+    <input type="text" id="chapter" placeholder="Chapter Name">
+    <input type="text" id="word" placeholder="Word">
+    <textarea id="meaning" placeholder="Meaning"></textarea>
+    <button onclick="addEntry()">Add </button>
+    <!-- <button onclick="addEntry()">Update </button> -->
+
+    <h2>Saved Words</h2>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    let data = JSON.parse(localStorage.getItem('wordData')) || [];
+    let editIndex=-1; // editing the word
+
+    function addEntry() {
+      const chapter = document.getElementById('chapter').value;
+      const word = document.getElementById('word').value;
+      const meaning = document.getElementById('meaning').value;
+
+      if (!chapter || !word || !meaning) {
+        alert('Please fill all fields');
+        return;
+      }
+      if(editIndex === -1){
+        //new add
+        data.push({chapter , word , meaning});
+      }else{
+        //update existing
+        data[editIndex]={chapter , word ,meaning};
+        editIndex= -1;
+      }
+
+      localStorage.setItem('wordData',JSON.stringify(data));
+
+      //clear inputs
+      document.getElementById('chapter').value='';
+      document.getElementById('word').value='';
+      document.getElementById('meaning').value='';
+      displayData();
+    }
+    function displayData() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      data.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `
+          <strong>Chapter:</strong> ${item.chapter}<br>
+          <strong>Word:</strong> ${item.word}<br>
+          <strong>Meaning:</strong> ${item.meaning}<br>
+          <div class="actions">
+            <button onclick="editEntry(${index})">Edit</button>
+            <button onclick="deleteEntry(${index})">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+    function editEntry(index) {
+      const item = data[index];
+
+     // fill inputs with existing data
+      document.getElementById('chapter').value = item.chapter;
+      document.getElementById('word').value = item.word;
+      document.getElementById('meaning').value = item.meaning;
+
+      editIndex = index; // mark which item is being edited
+    }
+
+    function deleteEntry(index) {
+      data.splice(index, 1);
+      localStorage.setItem('wordData', JSON.stringify(data));
+      displayData();
+    }
+
+    displayData();
+  </script>
+</body>
+</html>
+
